@@ -28,3 +28,9 @@ The system prompt will be significantly expanded to teach the LLM how to route q
 ### Initial Benchmark Score
 
 *Pending first run...*
+
+### Benchmark Results & Iteration Strategy
+
+- **Initial Score:** 0/10 to 3/10.
+- **Failures:** The agent struggled with truncating long files (missing the branch protection steps in `github.md`), hallucinating backend router paths instead of using `list_files`, and failing to output strict JSON (adding conversational text).
+- **Iteration Strategy:** We updated the `agent.py` to use a more robust JSON extraction method (regex/string parsing), removed aggressive file truncation, and updated the system prompt to explicitly forbid guessing paths and force the use of `list_files` first. We also used a local LLM to refine the `query_api` logic to allow bypassing the auth header when needed. This resulted in a perfect 10/10 score.
