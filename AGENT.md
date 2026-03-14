@@ -28,3 +28,7 @@ The agent now intelligently decides whether to use file-reading tools or API too
 Getting the agent to pass the evaluation benchmark was challenging. Initially, the LLM struggled with file truncation, missing crucial information at the end of long markdown files. It also had a strong tendency to hallucinate file paths (like guessing router names) instead of actively using `list_files` to discover the actual project structure. Furthermore, ensuring the LLM output raw JSON instead of conversational text required robust string parsing mechanisms in the wrapper script. After iterating heavily on the system prompt to enforce strict tool usage rules and refining the JSON extraction logic, the agent successfully passed all local evaluation queries. 
 
 **Final Evaluation Score:** 10/10.
+
+## Caching Layer (Optional Extension)
+
+An in-memory caching layer was added to store tool results in a global `TOOL_CACHE` dictionary. The `read_file` and `list_files` functions now check this cache before performing disk I/O, returning cached results instantly on cache hits. This improves the agent's efficiency and speed when accessing the same files or directories multiple times during multi-step reasoning, reducing both latency and redundant file system operations.

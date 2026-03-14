@@ -9,6 +9,9 @@ from openai import OpenAI
 
 PROJECT_ROOT = os.path.abspath(os.getcwd())
 
+# In-memory cache for tool results to reduce redundant disk I/O and latency
+TOOL_CACHE: dict[str, str] = {}
+
 
 def safe_path(requested_path):
     """Ensure the requested path is within the project root."""
@@ -19,26 +22,46 @@ def safe_path(requested_path):
 
 
 def list_files(path):
-    """List files in a directory."""
+    """List files in a directory. Results are cached to avoid redundant disk I/O."""
+    # Check cache first
+    if path in TOOL_CACHE:
+        return TOOL_CACHE[path]
+    
     target = safe_path(path)
     if not target or not os.path.exists(target) or not os.path.isdir(target):
-        return "Error: Invalid directory path."
+        result = "Error: Invalid directory path."
+        TOOL_CACHE[path] = result
+        return result
     try:
-        return "\n".join(sorted(os.listdir(target)))
+        result = "\n".join(sorted(os.listdir(target)))
+        TOOL_CACHE[path] = result
+        return result
     except Exception as e:
-        return f"Error: {str(e)}"
+        result = f"Error: {str(e)}"
+        TOOL_CACHE[path] = result
+        return result
 
 
 def read_file(path):
-    """Read file contents. No truncation - full content is returned."""
+    """Read file contents. No truncation - full content is returned. Results are cached."""
+    # Check cache first
+    if path in TOOL_CACHE:
+        return TOOL_CACHE[path]
+    
     target = safe_path(path)
     if not target or not os.path.exists(target) or not os.path.isfile(target):
-        return "Error: Invalid file path."
+        result = "Error: Invalid file path."
+        TOOL_CACHE[path] = result
+        return result
     try:
         with open(target, "r", encoding="utf-8") as f:
-            return f.read()
+            result = f.read()
+            TOOL_CACHE[path] = result
+            return result
     except Exception as e:
-        return f"Error: {str(e)}"
+        result = f"Error: {str(e)}"
+        TOOL_CACHE[path] = result
+        return result
 
 
 def query_api(method, path, body=None, include_auth=True):
